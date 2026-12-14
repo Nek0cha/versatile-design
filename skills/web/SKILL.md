@@ -59,7 +59,7 @@ observations は、mode のファイルの原則と数値の根拠となる観�
 - `../design-core/references/color.md`
 - `../design-core/references/typography-ja.md`
 - 手順2で判定したモードのファイルと、その根拠の観察記録（上の表）
-- `references/tokens-tailwind.md`（トークン名の唯一の出典。2節の定義例を写して値だけを調整する）
+- `references/tokens-tailwind.md`（トークン名の唯一の出典。2節の定義例を写して値だけを調整する。色の値は例のまま残さず、コンセプトから決める）
 
 決まりごと：
 
