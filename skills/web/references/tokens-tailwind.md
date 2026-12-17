@@ -91,7 +91,11 @@ Tailwind v4 では、`@theme` に書いた変数名からクラス名が作ら�
 
 ## 2. 定義例
 
-既定の「ダークを基本にし、ライトにも対応する」場合の全体である。この形を写し、値だけを調整する。色の値は書き方の例であり、そのまま残さない。グレーの `0.006 70`（彩度と色相）、地の明度 0.16 と 0.985、アクセントの色相 155 は、`../design-core/references/color.md` の4節と調整欄に従って、コンセプトの素材から決めた値に置き換える。
+「ダークを基本にし、ライトにも対応する」場合の全体である（ライト基本の場合は3節の表に従い、`@theme` と差し替えのブロックを入れ替える）。この形を写し、値だけを調整する。
+
+- `<C>` と `<H>` はグレーの彩度と色相、`<A>` はアクセントの色相である。CSS として不正な仮の値にしてあるため、必ず `../design-core/references/color.md` の4節と調整欄に従って、コンセプトの素材から決めた値に置き換える。
+- 明度の段階（地の 0.16 と 0.985 など）も書き方の例である。地の明度はコンセプトの素材から決め、ほかの段階は地との差を保って動かす。
+- 例に具体的な色相を書かないのは、写した値がそのまま残り、題材に関係なく同じ地の色とアクセントに着地するのを防ぐためである（`../design-core/references/anti-patterns.md` の W5 の5と6）。
 
 ```css
 @import "tailwindcss";
@@ -108,22 +112,22 @@ Tailwind v4 では、`@theme` に書いた変数名からクラス名が作ら�
   --ease-*: initial;
   --animate-*: initial;
 
-  /* 色（ダーク）。値は書き方の例。地の明度、グレーの彩度と色相はコンセプトで決める（color.md の4節） */
-  --color-surface-0: oklch(0.16 0.006 70);
-  --color-surface-1: oklch(0.19 0.006 70);
-  --color-surface-2: oklch(0.23 0.006 70);
-  --color-surface-3: oklch(0.27 0.006 70);
-  --color-line: oklch(0.32 0.006 70);
-  --color-line-strong: oklch(0.42 0.006 70);
-  --color-text-faint: oklch(0.55 0.006 70);
-  --color-text-muted: oklch(0.70 0.006 70);
-  --color-text: oklch(0.87 0.006 70);
-  --color-text-strong: oklch(0.96 0.006 70);
+  /* 色（ダーク）。<C> <H> と <A> は仮の値。地の明度、グレーの彩度と色相はコンセプトで決める（color.md の4節） */
+  --color-surface-0: oklch(0.16 <C> <H>);
+  --color-surface-1: oklch(0.19 <C> <H>);
+  --color-surface-2: oklch(0.23 <C> <H>);
+  --color-surface-3: oklch(0.27 <C> <H>);
+  --color-line: oklch(0.32 <C> <H>);
+  --color-line-strong: oklch(0.42 <C> <H>);
+  --color-text-faint: oklch(0.55 <C> <H>);
+  --color-text-muted: oklch(0.70 <C> <H>);
+  --color-text: oklch(0.87 <C> <H>);
+  --color-text-strong: oklch(0.96 <C> <H>);
   /* アクセントの値も例。色相はコンセプトで決める（color.md の調整欄） */
-  --color-accent: oklch(0.78 0.13 155);
-  --color-accent-ink: oklch(0.16 0.006 70);
+  --color-accent: oklch(0.78 0.13 <A>);
+  --color-accent-ink: oklch(0.16 <C> <H>);
   --color-danger: oklch(0.70 0.16 25);
-  --color-danger-ink: oklch(0.16 0.006 70);
+  --color-danger-ink: oklch(0.16 <C> <H>);
   --color-warning: oklch(0.80 0.13 80);
 
   /* 角丸 */
@@ -174,44 +178,44 @@ Tailwind v4 では、`@theme` に書いた変数名からクラス名が作ら�
 /* ライト：利用者が明示的に選んだ場合 */
 :root[data-theme="light"] {
   color-scheme: light;
-  --color-surface-0: oklch(0.985 0.006 70);
-  --color-surface-1: oklch(0.965 0.006 70);
-  --color-surface-2: oklch(0.94 0.006 70);
-  --color-surface-3: oklch(0.91 0.006 70);
-  --color-line: oklch(0.87 0.006 70);
-  --color-line-strong: oklch(0.78 0.006 70);
-  --color-text-faint: oklch(0.60 0.006 70);
-  --color-text-muted: oklch(0.48 0.006 70);
-  --color-text: oklch(0.28 0.006 70);
-  --color-text-strong: oklch(0.18 0.006 70);
-  --color-accent: oklch(0.52 0.15 155);
-  --color-accent-ink: oklch(0.985 0.006 70);
+  --color-surface-0: oklch(0.985 <C> <H>);
+  --color-surface-1: oklch(0.965 <C> <H>);
+  --color-surface-2: oklch(0.94 <C> <H>);
+  --color-surface-3: oklch(0.91 <C> <H>);
+  --color-line: oklch(0.87 <C> <H>);
+  --color-line-strong: oklch(0.78 <C> <H>);
+  --color-text-faint: oklch(0.60 <C> <H>);
+  --color-text-muted: oklch(0.48 <C> <H>);
+  --color-text: oklch(0.28 <C> <H>);
+  --color-text-strong: oklch(0.18 <C> <H>);
+  --color-accent: oklch(0.52 0.15 <A>);
+  --color-accent-ink: oklch(0.985 <C> <H>);
   --color-danger: oklch(0.55 0.18 25);
-  --color-danger-ink: oklch(0.985 0.006 70);
+  --color-danger-ink: oklch(0.985 <C> <H>);
   --color-warning: oklch(0.62 0.13 75);
-  --shadow-float-value: 0 12px 32px -8px oklch(0.2 0.01 70 / 0.18), 0 2px 8px oklch(0.2 0.01 70 / 0.08);
+  --shadow-float-value: 0 12px 32px -8px oklch(0.2 0.01 <H> / 0.18), 0 2px 8px oklch(0.2 0.01 <H> / 0.08);
 }
 
 /* ライト：OS がライトで、利用者がダークを明示的に選んでいない場合（上と同じ値） */
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     color-scheme: light;
-    --color-surface-0: oklch(0.985 0.006 70);
-    --color-surface-1: oklch(0.965 0.006 70);
-    --color-surface-2: oklch(0.94 0.006 70);
-    --color-surface-3: oklch(0.91 0.006 70);
-    --color-line: oklch(0.87 0.006 70);
-    --color-line-strong: oklch(0.78 0.006 70);
-    --color-text-faint: oklch(0.60 0.006 70);
-    --color-text-muted: oklch(0.48 0.006 70);
-    --color-text: oklch(0.28 0.006 70);
-    --color-text-strong: oklch(0.18 0.006 70);
-    --color-accent: oklch(0.52 0.15 155);
-    --color-accent-ink: oklch(0.985 0.006 70);
+    --color-surface-0: oklch(0.985 <C> <H>);
+    --color-surface-1: oklch(0.965 <C> <H>);
+    --color-surface-2: oklch(0.94 <C> <H>);
+    --color-surface-3: oklch(0.91 <C> <H>);
+    --color-line: oklch(0.87 <C> <H>);
+    --color-line-strong: oklch(0.78 <C> <H>);
+    --color-text-faint: oklch(0.60 <C> <H>);
+    --color-text-muted: oklch(0.48 <C> <H>);
+    --color-text: oklch(0.28 <C> <H>);
+    --color-text-strong: oklch(0.18 <C> <H>);
+    --color-accent: oklch(0.52 0.15 <A>);
+    --color-accent-ink: oklch(0.985 <C> <H>);
     --color-danger: oklch(0.55 0.18 25);
-    --color-danger-ink: oklch(0.985 0.006 70);
+    --color-danger-ink: oklch(0.985 <C> <H>);
     --color-warning: oklch(0.62 0.13 75);
-    --shadow-float-value: 0 12px 32px -8px oklch(0.2 0.01 70 / 0.18), 0 2px 8px oklch(0.2 0.01 70 / 0.08);
+    --shadow-float-value: 0 12px 32px -8px oklch(0.2 0.01 <H> / 0.18), 0 2px 8px oklch(0.2 0.01 <H> / 0.08);
   }
 }
 
@@ -237,8 +241,8 @@ Tailwind v4 では、`@theme` に書いた変数名からクラス名が作ら�
 - 決まり方は次の順である。
   1. `data-theme="light"` または `data-theme="dark"` があれば、それに従う（利用者がアプリ内で選んだ値）。
   2. なければ、OS の設定（`prefers-color-scheme`）に従う。
-  3. OS の設定もなければ、ダークになる。
-- テーマの切り替えボタンを置く場合は、選んだ値を保存し、ページの描画より前に `<html>` へ `data-theme` を付ける。描画のあとに付けると、一瞬ダークが表示されてから切り替わる。
+  3. OS の設定もなければ、基本のテーマになる（2節の定義例ではダーク）。
+- テーマの切り替えボタンを置く場合は、選んだ値を保存し、ページの描画より前に `<html>` へ `data-theme` を付ける。描画のあとに付けると、一瞬基本のテーマが表示されてから切り替わる。
 - 部品のコードはテーマを知らない状態にする。`dark:` や `light:` のような接頭辞で部品ごとに色を分けない（`color.md` の5節）。テーマによって変えたいものは、トークンの値として `:root[data-theme="light"]` の側に足す。
 
 ### プロンプトにテーマの指定がある場合
@@ -247,7 +251,8 @@ Tailwind v4 では、`@theme` に書いた変数名からクラス名が作ら�
 
 | プロンプトの指定 | `@theme` に書く値 | 差し替えのブロック | `color-scheme` |
 |---|---|---|---|
-| 指定なし | ダーク | ライトを `:root[data-theme="light"]` と `@media (prefers-color-scheme: light)` の2か所に書く（2節の定義例） | 既定は `dark` |
+| 指定なし | コンセプトで決めた基本のテーマ（`../design-core/references/concept-brief.md` の4節）。ダーク基本なら下の「ダーク基本」、ライト基本なら「ライト基本」の行と同じにする | 同左 | 同左 |
+| ダーク基本 | ダーク | ライトを `:root[data-theme="light"]` と `@media (prefers-color-scheme: light)` の2か所に書く（2節の定義例） | 既定は `dark` |
 | ダークのみ | ダーク | 書かない。切り替えボタンも置かない | `dark` |
 | ライト基本 | ライト | ダークを `:root[data-theme="dark"]` と `@media (prefers-color-scheme: dark)` の中の `:root:not([data-theme="light"])` の2か所に書く。OS の設定がないときはライトになり、デザインとスクリーンショットでの確認もライトを先に行う | 既定は `light` |
 | ライトのみ | ライト | 書かない。切り替えボタンも置かない | `light` |
