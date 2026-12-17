@@ -79,22 +79,46 @@ const skip = await browserSkipReason();
 const tmp = mkdtempSync(path.join(tmpdir(), 'shot-'));
 test.after(() => rmSync(tmp, { recursive: true, force: true }));
 
-test('captures every width and theme', { skip }, async () => {
+test('captures the whole page for the first theme and the first screen for the others', { skip }, async () => {
   const { captureScreenshots } = await import('../skills/web/scripts/screenshot.mjs');
   const out = path.join(tmp, 'all');
   const files = await captureScreenshots({ target: fixturePage, outDir: out });
   assert.deepEqual(files.map((f) => path.basename(f)).sort(),
-    ['1440-dark.png', '1440-light.png', '390-dark.png', '390-light.png']);
+    ['1440-dark.png', '1440-light-top.png', '390-dark.png', '390-light-top.png']);
   assert.equal(pngWidth(files.find((f) => f.endsWith('390-dark.png'))), 390);
-  assert.equal(pngWidth(files.find((f) => f.endsWith('1440-light.png'))), 1440);
+  assert.equal(pngWidth(files.find((f) => f.endsWith('1440-light-top.png'))), 1440);
+  assert.equal(readPng(files.find((f) => f.endsWith('390-light-top.png'))).height, 900);
+});
+
+test('captures the whole page for every theme with allFull', { skip }, async () => {
+  const { captureScreenshots } = await import('../skills/web/scripts/screenshot.mjs');
+  const files = await captureScreenshots({ target: fixturePage, outDir: path.join(tmp, 'allfull'), widths: [390], allFull: true });
+  assert.deepEqual(files.map((f) => path.basename(f)).sort(), ['390-dark.png', '390-light.png']);
 });
 
 test('themes differ', { skip }, async () => {
   const { captureScreenshots } = await import('../skills/web/scripts/screenshot.mjs');
   const files = await captureScreenshots({ target: fixturePage, outDir: path.join(tmp, 'themes'), widths: [390] });
   const dark = readFileSync(files.find((f) => f.endsWith('390-dark.png')));
-  const light = readFileSync(files.find((f) => f.endsWith('390-light.png')));
+  const light = readFileSync(files.find((f) => f.endsWith('390-light-top.png')));
   assert.notDeepEqual(dark, light);
+});
+
+test('splits a long page into segments', { skip }, async () => {
+  const { captureScreenshots } = await import('../skills/web/scripts/screenshot.mjs');
+  const files = await captureScreenshots({
+    target: animatedPage, outDir: path.join(tmp, 'segments'), widths: [390], themes: ['dark'], wait: 0,
+  });
+  assert.deepEqual(files.map((f) => path.basename(f)), ['390-dark.png', '390-dark-2.png']);
+  assert.equal(readPng(files[0]).height, 1800);
+  // 2枚目は 1800px から始まる。3300px にある緑の箱は、2枚目の 1500px の位置に写る
+  assert.deepEqual(readPng(files[1]).at(100, 1500), [0, 255, 0]);
+});
+
+test('rejects a --segment shorter than the viewport', () => {
+  const r = spawnSync('node', [cli, fixturePage, '--out', path.join(tmp, 's'), '--segment', '500'], { encoding: 'utf8' });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /--segment/);
 });
 
 test('CLI prints saved paths and exits 0', { skip }, () => {
@@ -135,7 +159,7 @@ test('waits for entrance and scroll-triggered animations to settle', { skip }, a
   const { captureScreenshots } = await import('../skills/web/scripts/screenshot.mjs');
   // 追加の待ち時間を 0 にして、アニメーションの完了待ちとスクロールだけで落ち着くことを確かめる
   const [file] = await captureScreenshots({
-    target: animatedPage, outDir: path.join(tmp, 'animated'), widths: [390], themes: ['dark'], wait: 0,
+    target: animatedPage, outDir: path.join(tmp, 'animated'), widths: [390], themes: ['dark'], wait: 0, segment: 0,
   });
   const png = readPng(file);
   // 読み込み時に 900ms かけて現れる赤い箱

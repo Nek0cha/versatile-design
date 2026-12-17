@@ -82,7 +82,7 @@ cp -r skills/design-core skills/web <プロジェクト>/.claude/skills/
 
 ## スクリーンショット用の playwright の導入
 
-`web` の検証の手順では、`scripts/screenshot.mjs` が Playwright で PC 幅（1440px）とスマートフォン幅（390px）、ダークとライトのスクリーンショットを撮る。Playwright が導入されていない環境では撮影を省略し、その旨が報告に書かれる（自動チェックとコードの読み直しで代わりに検証する）。
+`web` の検証の手順では、`scripts/screenshot.mjs` が Playwright で PC 幅（1440px）とスマートフォン幅（390px）のスクリーンショットを撮る。基本のテーマはページ全体を画面2つ分の高さごとに分けて撮り、もう一方のテーマは最初の画面だけを撮る。Playwright が導入されていない環境では撮影を省略し、その旨が報告に書かれる（自動チェックとコードの読み直しで代わりに検証する）。
 
 撮影の前に、フォントの読み込みを待ち、ページの下端までスクロールして戻り、繰り返さないアニメーションの完了を待ってから、さらに `--wait <ミリ秒>`（既定は 1500）だけ待つ。対象には URL、ローカルの HTML ファイルのパス、`localhost:5173` のようなホストとポート（`http://` を補う）を渡せる。
 
@@ -166,4 +166,4 @@ claude plugin validate .   # プラグインと配布元の設定ファイル（
 
 ## ライセンス
 
-`LICENSE` を参照のこと。コンセプトの案の出し方、サイト系とアプリ系での世界観の使い方、`DESIGN.md` の扱いの一部は、[Impeccable](https://github.com/pbakaus/impeccable)（Apache License 2.0）の内容を翻訳し、改変したものである。詳細は `NOTICE` を参照のこと。
+`LICENSE` を参照のこと。コンセプトの案の出し方、サイト系とアプリ系での世界観の使い方、`DESIGN.md` の扱いの一部は、[Impeccable](https://github.com/pbakaus/impeccable)（Apache License 2.0）の内容を翻訳し、改変したものである。アプリ系の UX の規則、グラフの選び方、密度の段階、業種の型の表の一部は、[UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)（MIT License）の内容を翻訳し、改変したものである。詳細は `NOTICE` を参照のこと。
