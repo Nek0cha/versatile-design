@@ -58,7 +58,7 @@ React ＋ Tailwind CSS（v4）＋ React Aria Components で、Web のサイト�
 - `../design-core/references/anti-patterns.md`（通読し、これから決める値が禁止事項に当たらないことを確かめる）
 - `../design-core/references/color.md`
 - `../design-core/references/typography-ja.md`（調整欄、1節、2節と、3節のうちコンセプトの印象に近い見出しの組と、決めきれない場合の組だけ）
-- 手順2で判定したモードのファイルと、その根拠の観察記録（上の表）
+- 手順2で判定したモードのファイル（上の表）
 - `references/tokens-tailwind.md`（トークン名の唯一の出典。2節の定義例を写して値だけを調整する。色の値は例のまま残さず、コンセプトから決める）
 
 決まりごと：

@@ -46,7 +46,7 @@ async function loadChromium() {
     // どちらにもない場合は、下で導入方法を示す
   }
   throw new UserError(
-    'playwright を読み込めなかった。コマンドを実行するプロジェクトで `npm i -D playwright`、' +
+    'playwright を読み込めなかった。利用者の許可を得てから、コマンドを実行するプロジェクトで `npm i -D playwright`、' +
       'またはこのスキルのディレクトリで `npm i playwright` を実行して導入すること。',
   );
 }
