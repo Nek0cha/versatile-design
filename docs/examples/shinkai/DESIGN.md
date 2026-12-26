@@ -163,7 +163,7 @@ versatile-design で作ったアプリ系の作例である。中高生向けの
 
 ## Typography
 
-組み合わせは `typography-ja.md` の F4。見出しの Chillax は字面が丸く柔らかく、M PLUS Rounded 1c の丸ゴシックと同じ手触りでつながる。
+組み合わせは `type-ja.md` の F4。見出しの Chillax は字面が丸く柔らかく、M PLUS Rounded 1c の丸ゴシックと同じ手触りでつながる。
 
 **和文2ウェイトの規則**：M PLUS Rounded 1c は 400 と 700 だけを読み込む。見出しの和文は 800 ではなく 700 にする。
 

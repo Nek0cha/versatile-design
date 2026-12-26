@@ -7,14 +7,11 @@ versatile-design
 次のファイルの一部は、Impeccable（https://github.com/pbakaus/impeccable）の
 スキルの参照資料（reference/new-work.md、shape.md、document.md、extract.md、
 mode-persuade.md、mode-operate.md、mode-read.md）の内容を日本語に翻訳し、
-このスキル集の方針に合わせて取捨選択と書き換えを行ったものである。
+このスキルの方針に合わせて取捨選択と書き換えを行ったものである。
 
-- skills/design-core/references/concept-brief.md（8節）
-- skills/design-core/references/anti-patterns.md（W5）
-- skills/design-core/references/critique.md（C2 の記憶テスト）
-- skills/design-core/references/design-system.md
-- skills/web/references/mode-site.md（10節）
-- skills/web/references/mode-app.md（13節）
+- skills/design/SKILL.md（4節の案の出し方）
+- skills/design/references/rules.md（2節の着地しがちな見た目の一部）
+- skills/design/references/design-system.md
 
 Copyright 2025 Paul Bakaus
 Licensed under the Apache License, Version 2.0.
@@ -22,14 +19,10 @@ Licensed under the Apache License, Version 2.0.
 ## UI UX Pro Max
 
 次のファイルの一部は、UI UX Pro Max（https://github.com/nextlevelbuilder/ui-ux-pro-max-skill）の
-データ（src/ui-ux-pro-max/data の ux-guidelines.csv、charts.csv、products.csv、colors.csv）と、
-スキルの説明（--density の段階）の内容を日本語に翻訳し、このスキル集の方針に合わせて取捨選択と
-書き換えを行ったものである。業種ごとの推奨の配色と様式は、推奨としてではなく、避ける型として使っている。
+データ（src/ui-ux-pro-max/data の ux-guidelines.csv）の内容を日本語に翻訳し、このスキルの方針に合わせて取捨選択と
+書き換えを行ったものである。
 
-- skills/web/references/app-ux-rules.md
-- skills/web/references/charts.md
-- skills/web/references/mode-app.md（3.4節）
-- skills/design-core/references/concept-brief.md（8.4節の業種の型の表）
+- skills/design/references/forms.md
 
 Copyright (c) 2024 Next Level Builder
 Licensed under the MIT License.

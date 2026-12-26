@@ -55,7 +55,7 @@ async function checkRefs(skillDir, file, rootDir, problems) {
     if (/[*<>{}]/.test(ref)) continue;
     const found =
       (await exists(path.resolve(skillDir, ref))) || (await exists(path.resolve(path.dirname(file), ref)));
-    if (!found) problems.push(`${path.relative(rootDir, file)}: 参照先 ${m[1]} が存在しない`);
+    if (!found) problems.push(`${relPath(rootDir, file)}: 参照先 ${m[1]} が存在しない`);
   }
 }
 
@@ -70,17 +70,20 @@ async function checkDenylist(rootDir, denylist, problems) {
     if (buf.includes(0)) continue; // バイナリは対象外とする
     const text = buf.toString('utf8').toLowerCase();
     for (const t of terms) {
-      if (text.includes(t.toLowerCase())) problems.push(`${path.relative(rootDir, file)}: 禁止語 "${t}" を含む`);
+      if (text.includes(t.toLowerCase())) problems.push(`${relPath(rootDir, file)}: 禁止語 "${t}" を含む`);
     }
   }
 }
+
+// 報告に出すパスは、OS に関係なく / 区切りにする
+const relPath = (from, to) => path.relative(from, to).split(path.sep).join('/');
 
 export async function checkSkills(rootDir, options = {}) {
   const problems = [];
   const skillsRoot = path.join(rootDir, 'skills');
   for (const name of await listDirs(skillsRoot)) {
     const skillDir = path.join(skillsRoot, name);
-    const rel = path.relative(rootDir, path.join(skillDir, 'SKILL.md'));
+    const rel = relPath(rootDir, path.join(skillDir, 'SKILL.md'));
     await checkFrontmatter(skillDir, name, rel, problems);
     const mdFiles = [path.join(skillDir, 'SKILL.md')];
     mdFiles.push(...(await walk(path.join(skillDir, 'references'))).filter((f) => f.endsWith('.md')));
