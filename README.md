@@ -1,40 +1,34 @@
 # versatile-design
 
-Claude に「AI 感のない」プロ水準のデザインを出力させるためのスキル集である。
+Claude に Web の画面を細部まで作り込ませるためのスキルである。
 
-何も指示しなければ、生成されるデザインは平均的で無難なもの（紫のグラデーション、中央寄せの大見出しとボタン2つ、角丸カードの3列、定番フォントだけの組版など）に寄る。このスキル集は、その平均への回帰を、具体的な禁止事項・数値・手順・機械的な検査で止める。スキルはモデルの地力を上げるものではなく、作者の審美眼を言葉と数値にしてモデルに渡すための器である。
+Claude Opus 5.6 は、スキルがなくても完成度の高い画面を作る。このスキルは作り方を細かく指示せず、次のものだけを渡す。
 
-## スキルの一覧
+- 利用者の好みの規則（等幅フォントのラベルを使わない、ブラウザ標準の部品を使わない、状態の変化で周りをずらさない、など）
+- 避ける見た目の一覧と、AI が着地しがちな見た目の一覧
+- 和文の組版と書体の候補
+- 常に全力で細部まで作り込む指示
+- lint とスクリーンショットによる検証
 
-| スキル | 役割 |
-|---|---|
-| `design-core` | 媒体に依存しない思想、コンセプト先行の手順、禁止リスト、色と文字の原則、スクリーンショットによる自己批評 |
-| `web` | Web のサイト系とアプリ系の UI。React ＋ Tailwind CSS（v4）＋ React Aria Components。ファビコンの作り方、禁止パターンの自動チェック、スクリーンショットの撮影スクリプトを含む |
+Opus 5.6 を基準にしている。ほかのモデルでは、1.5.0 より質が下がる場合がある。
 
-- `web` は最初に `design-core` を読む。2つは必ず組で使う。
-- サイト系の依頼では、作る前にコンセプトの案が 2〜3 個と技術スタックの提案が出て、選んでから作られる。「おまかせで」と書けば、選ばずに進む。
-- キャッチコピー、見出し、本文は、`web` の `references/copy.md` の書き方に従って、依頼に書かれた事実から書かれる。依頼の情報が足りない場所と、ボタンなどの短い文言は、ダミーと分かる形（「ここに見出し」など）で置かれる。
-- すでにある画面は、「設定画面を見やすくして」「もう少し落ち着かせて」「リリース前に仕上げて」「どこが悪い？」のように普通の言葉で頼めば直せる。依頼は「見やすくする」「落ち着かせる」「印象を強くする」「仕上げる」「壊れにくくする」「幅に合わせる」「評価だけする」のどれかに振り分けられ、その目的の手順書だけが読まれる。今の見た目の系統、文章、機能は引き継がれる（`web` の `references/refine.md`）。
-- プロジェクトのルートに `DESIGN.md` があれば、その見た目の系統が引き継がれる。「DESIGN.md を作って」「デザインシステムを書き出して」と頼めば、作った画面の系統を `DESIGN.md`（Google の DESIGN.md 形式）に書き出せる（`design-core` の `references/design-system.md`）。
-- このスキル集は、frontend-design スキルと併用しない前提で作っている。
+## 使い方
 
-## スキルの有無による違い
+スキルは `design` の1つである。画面を作る、直す、評価する依頼をすれば、自動で読まれる。
 
-同じ依頼を、スキルなしとスキルありで作らせた結果を並べる。上がスキルなし、下がスキルありで、どれも PC 幅（1440px）の最初の画面である。
+- サイトの依頼では、方向の違う案が 2〜3 個出て、選んでから作られる。「おまかせで」と書けば、選ばずに進む。
+- ダッシュボードや設定画面などのアプリの画面では、規則の大半を使わない。ブラウザ標準の部品を使わないこと、状態の変化で周りをずらさないこと、重要な情報が埋もれないようにすること、lint と撮影での検証だけを渡し、構成や配色は Claude に任せる。比較評価で、短い指示だけのほうが良い結果になったためである。
+- 文章が足りない場所は、架空の具体的な内容で埋められ、差し替える場所が報告される。実績の数字と推薦文は作られない。
+- すでにある画面は、「設定画面を見やすくして」「もう少し落ち着かせて」「仕上げて」「どこが悪い？」のように頼む。見た目の系統、文章、機能は引き継がれる。
+- プロジェクトのルートに `DESIGN.md` があれば引き継がれる。「DESIGN.md を作って」と頼めば、作った画面の系統を書き出せる。
+- 日本語の文言の規則は、[declaudish-jp](https://github.com/Nek0cha/declaudish-jp) の `ui-text` スキルに移した。導入していれば、画面の文言を書くときに使われる。
+- frontend-design スキルとは併用しない前提で作っている。
 
-**「街の小さなカフェのWebサイトを作って。トップページだけでよい。おまかせで。」**（店名、席数、営業時間、モーニングの内容、常連の言葉などの架空の店の情報を添えた）
+### 1.x からの変更
 
-![カフェのトップページの比較。上がスキルなし、下がスキルあり](docs/images/compare-2.webp)
-
-**「個人開発者向けのサーバー監視ダッシュボードを作って。設定画面も1つ付けて」**
-
-![サーバー監視ダッシュボードの比較。上がスキルなし、下がスキルあり](docs/images/compare-3.webp)
-
-**「動画編集ツールの、選択したクリップのパラメータを編集するパネルを作って」**
-
-![動画編集ツールのパラメータパネルの比較。上がスキルなし、下がスキルあり](docs/images/compare-4.webp)
-
-ダッシュボードと編集パネルの依頼には店名や作品名などの情報がないため、スキルあり側は仮の文章（「ここにアプリ名」など）で組まれている。スキルなし側は架空の名前で埋めている。文章の出来ではなく、見た目の判断を比べてほしい。
+- `design-core` と `web` を `design` に統合した。スキル名を直接書いている場合は、`versatile-design:design` に変える。
+- 部品のコード例、手順書、項目の番号（X17 など）をなくした。
+- 調整欄の場所と書式は変わらない。
 
 ## 作例
 
@@ -55,34 +49,34 @@ Claude Code のセッションの中で、次の2つを実行する。
 /plugin install versatile-design@versatile-design
 ```
 
-- 導入したスキルは `versatile-design:design-core`、`versatile-design:web` という名前になる。見た目を作る依頼をすれば自動で読まれる。
+- 導入したスキルは `versatile-design:design` という名前になる。
 - 更新するときは `/plugin marketplace update versatile-design` を実行する。`/plugin` の「Marketplaces」でこの配布元を選び、自動更新を有効にしてもよい。
 - 好みの設定（下の「調整欄の仕組み」）はプラグインの外に置くため、更新しても消えない。
 
 ### スキルのディレクトリに直接置く
 
-プラグインを使わない場合は、2つのスキルをスキルのディレクトリにコピーする。`web` は `../design-core/` という相対パスで `design-core` を読むため、2つを同じディレクトリに並べて置く。
+プラグインを使わない場合は、`skills/design` をスキルのディレクトリにコピーする。
 
 ```sh
 # すべてのプロジェクトで使う場合
 mkdir -p ~/.claude/skills
-cp -r skills/design-core skills/web ~/.claude/skills/
+cp -r skills/design ~/.claude/skills/
 
 # 特定のプロジェクトだけで使う場合
 mkdir -p <プロジェクト>/.claude/skills
-cp -r skills/design-core skills/web <プロジェクト>/.claude/skills/
+cp -r skills/design <プロジェクト>/.claude/skills/
 ```
 
 更新するときは、同じコマンドで上書きでコピーする。
 
 ### 必要なもの
 
-- Node.js 22 以上（`web` のスクリプトの実行に使う）
-- 生成物は React と Tailwind CSS v4 を前提にする。フレームワーク（Vite、Astro、React Router、Next.js）は依頼の規模に合わせて提案され、利用者が選ぶ。React Aria Components、Iconify（`@iconify/react`）、Motion、GSAP、three などは、生成するプロジェクトに必要に応じて導入される。
+- Node.js 22 以上（lint と撮影のスクリプトの実行に使う）
+- 新しく作る画面は React、Tailwind CSS v4、React Aria Components、Iconify を前提にする。既存のプロジェクトでは、その構成に合わせる。
 
 ## スクリーンショット用の playwright の導入
 
-`web` の検証の手順では、`scripts/screenshot.mjs` が Playwright で PC 幅（1440px）とスマートフォン幅（390px）のスクリーンショットを撮る。基本のテーマはページ全体を画面2つ分の高さごとに分けて撮り、もう一方のテーマは最初の画面だけを撮る。Playwright が導入されていない環境では撮影を省略し、その旨が報告に書かれる（自動チェックとコードの読み直しで代わりに検証する）。
+検証の手順では、`scripts/screenshot.mjs` が Playwright で PC 幅（1440px）とスマートフォン幅（390px）のスクリーンショットを撮る。基本のテーマはページ全体を画面2つ分の高さごとに分けて撮り、もう一方のテーマは最初の画面だけを撮る。Playwright が導入されていない環境では、使えるブラウザのツールで確認する。それもなければ、導入してよいかを利用者に聞く。撮れなかった場合は、その旨が報告に書かれる。
 
 撮影の前に、フォントの読み込みを待ち、ページの下端までスクロールして戻り、繰り返さないアニメーションの完了を待ってから、さらに `--wait <ミリ秒>`（既定は 1500）だけ待つ。対象には URL、ローカルの HTML ファイルのパス、`localhost:5173` のようなホストとポート（`http://` を補う）を渡せる。
 
@@ -94,32 +88,29 @@ npm i -D playwright
 npx playwright install chromium
 ```
 
-プロジェクトに依存を足したくない場合は、スキルのディレクトリに直接置いた `web` の中に入れてもよい。プラグインとして導入した場合は、更新のたびにスキルのディレクトリが入れ替わるため、この方法は使えない。
+プロジェクトに依存を足したくない場合は、スキルのディレクトリに直接置いた `design` の中に入れてもよい。プラグインとして導入した場合は、更新のたびにスキルのディレクトリが入れ替わるため、この方法は使えない。
 
 ```sh
-cd ~/.claude/skills/web   # プロジェクトの .claude/skills/ に置いた場合はそのディレクトリ
+cd ~/.claude/skills/design   # プロジェクトの .claude/skills/ に置いた場合はそのディレクトリ
 npm i playwright
 npx playwright install chromium
 ```
 
 - `npx playwright install chromium` はブラウザ本体をダウンロードする。Linux でブラウザの起動に必要なライブラリが足りない場合は、`npx playwright install --with-deps chromium` を使う。
-- 手元にある Chromium を使いたい場合は、環境変数 `CHROMIUM_PATH` に実行ファイルのパスを指定する。
+- Playwright の Chromium がない場合は、導入済みの Edge、Chrome の順に試す。別のブラウザを使いたい場合は、環境変数 `CHROMIUM_PATH` に実行ファイルのパスを指定する。
 - 撮った画像は作業用ディレクトリに保存され、リポジトリには含めない。
 
 ## 調整欄の仕組み
 
-好みは2種類の調整欄で上書きできる。
-
-- **ユーザーの調整欄**：利用者が好み（好きな色、避けたい色、好きなフォント、避けたいもの、テーマの既定、アニメーションの好みなど）を書くファイル。スキルの外に置くため、スキルを更新しても消えない。
-- **スキル作者の調整欄**：各 `references/` のファイル内にある「スキル作者の調整欄」の表の初期値。スキル作者が育てていく。
+好みは調整欄で上書きできる。利用者が好み（好きな色、避けたい色、好きなフォント、避けたいもの、テーマの既定、アニメーションの好みなど）を書くファイルであり、スキルの外に置くため、スキルを更新しても消えない。
 
 優先順位は次のとおりである。
 
 1. プロンプトでの指示
 2. ユーザーの調整欄
-3. スキル作者の調整欄
+3. スキルの規則
 
-### ユーザーの調整欄の置き場所
+### 置き場所
 
 | 場所 | 効く範囲 |
 |---|---|
@@ -127,12 +118,12 @@ npx playwright install chromium
 | `<プロジェクト>/.claude/versatile-design/preferences.md` | そのプロジェクトだけ |
 
 - 両方ある場合は、項目ごとにプロジェクトのほうが優先される。プロジェクトのほうで空にした項目は、すべてのプロジェクト用のほうが使われる。
-- どちらもない場合と、見出しの下が空の項目は「好みなし」として扱われ、スキル作者の初期値が使われる。
-- 書式は `skills/design-core/preferences-template.md` のひな形のとおりである。Claude に「デザインの好みを設定して。アクセントは深い緑にしたい」のように頼めば、ひな形からこのファイルを作って書き込む。自分で作る場合は、ひな形を写して見出しの下に書く。
+- どちらもない場合と、見出しの下が空の項目は「好みなし」として扱われ、スキルの規則が使われる。
+- 書式は `skills/design/preferences-template.md` のひな形のとおりである。Claude に「デザインの好みを設定して。アクセントは深い緑にしたい」のように頼めば、ひな形からこのファイルを作って書き込む。自分で作る場合は、ひな形を写して見出しの下に書く。
 
 ```sh
 mkdir -p ~/.claude/versatile-design
-cp skills/design-core/preferences-template.md ~/.claude/versatile-design/preferences.md
+cp skills/design/preferences-template.md ~/.claude/versatile-design/preferences.md
 ```
 
 ## 開発者向けのコマンド
@@ -141,16 +132,15 @@ cp skills/design-core/preferences-template.md ~/.claude/versatile-design/prefere
 npm install            # 開発用の依存を入れる
 npm test               # lint ルール、スクリーンショット、検査ツールのテスト
 npm run check:skills   # SKILL.md の frontmatter、参照先のパス、実例名の匿名化を検査する
-npm run check:recipes  # 部品のレシピのコード例を lint と型検査にかける
 claude plugin validate .   # プラグインと配布元の設定ファイル（.claude-plugin/）を検査する
 ```
 
-- WSL で `npm` を実行すると Windows 側の npm が呼ばれる場合がある。その場合は、WSL 側に Node.js（npm を含む）を入れるか、`pnpm dlx npm@11 <コマンド>` で実行する。テストと検査は `node --test "tests/**/*.test.mjs"`、`node tools/check-skills.mjs`、`node tools/check-recipes.mjs` で直接実行してもよい。
+- WSL で `npm` を実行すると Windows 側の npm が呼ばれる場合がある。その場合は、WSL 側に Node.js（npm を含む）を入れるか、`pnpm dlx npm@11 <コマンド>` で実行する。テストと検査は `node --test "tests/**/*.test.mjs"`、`node tools/check-skills.mjs` で直接実行してもよい。
 
 - `npm test` のスクリーンショットのテストは、ブラウザを起動できない環境ではスキップされる。手元の Chromium を使う場合は `CHROMIUM_PATH=<パス> npm test` とする。
 - `npm run check:skills` で実例名の匿名化を検査するには、禁止語を1行に1つ書いたファイルを環境変数 `REFERENCE_DENYLIST` で渡す（例：`REFERENCE_DENYLIST=<ファイル> npm run check:skills`）。対象は `skills/`、`docs/`、`README.md` である。指定がなければ匿名化の検査は省略され、指定したファイルが存在しないか空の場合は警告を出して省略する。禁止語のファイルはリポジトリに含めない。
 - スキルの内容を変えたら、`.claude-plugin/plugin.json` の `version` を上げる。Claude Code は `version` が変わったときだけプラグインを更新するため、上げないと `/plugin marketplace update` をしても利用者に変更が届かない。機能の追加はマイナー（1.1.0 → 1.2.0）、直しはパッチ（1.1.0 → 1.1.1）を上げる。
-- 禁止パターンを増やすときは、`skills/design-core/references/anti-patterns.md` の「スキル作者の調整欄」の手順に従い、機械で判定できるものは `skills/web/scripts/lib/lint-rules.mjs` にルールを足す。
+- 避ける見た目を増やすときは、`skills/design/references/rules.md` に、何のための規則かが伝わる短い文で書き、機械で判定できるものは `skills/design/scripts/lib/lint-rules.mjs` にルールとテストを足す。
 
 ## 実例の取り扱い方針
 
@@ -166,4 +156,4 @@ claude plugin validate .   # プラグインと配布元の設定ファイル（
 
 ## ライセンス
 
-`LICENSE` を参照のこと。コンセプトの案の出し方、サイト系とアプリ系での世界観の使い方、`DESIGN.md` の扱いの一部は、[Impeccable](https://github.com/pbakaus/impeccable)（Apache License 2.0）の内容を翻訳し、改変したものである。アプリ系の UX の規則、グラフの選び方、密度の段階、業種の型の表の一部は、[UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)（MIT License）の内容を翻訳し、改変したものである。詳細は `NOTICE` を参照のこと。
+`LICENSE` を参照のこと。案の出し方、着地しがちな見た目の一覧、`DESIGN.md` の扱いの一部は、[Impeccable](https://github.com/pbakaus/impeccable)（Apache License 2.0）の内容を翻訳し、改変したものである。フォームとメニューの UX の規則の一部は、[UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)（MIT License）の内容を翻訳し、改変したものである。詳細は `NOTICE` を参照のこと。

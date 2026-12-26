@@ -5,9 +5,9 @@ import { fileURLToPath } from 'node:url';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { lintSource, lintPaths } from '../../skills/web/scripts/lib/lint-engine.mjs';
+import { lintSource, lintPaths } from '../../skills/design/scripts/lib/lint-engine.mjs';
 
-const cli = fileURLToPath(new URL('../../skills/web/scripts/lint-design.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../../skills/design/scripts/lint-design.mjs', import.meta.url));
 const fixtureDir = fileURLToPath(new URL('../fixtures/lint/engine', import.meta.url));
 
 const noFoo = {

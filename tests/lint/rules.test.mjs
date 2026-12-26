@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { lintSource, lintPaths } from '../../skills/web/scripts/lib/lint-engine.mjs';
-import { rules, projectRules } from '../../skills/web/scripts/lib/lint-rules.mjs';
+import { lintSource, lintPaths } from '../../skills/design/scripts/lib/lint-engine.mjs';
+import { rules, projectRules } from '../../skills/design/scripts/lib/lint-rules.mjs';
 
 const motionDir = fileURLToPath(new URL('../fixtures/lint/rules/reduced-motion', import.meta.url));
 
@@ -178,14 +178,45 @@ test('default-easing flags default easing classes', () => {
   assert.equal(hits('<div className="hover:ease-linear ease-out" />', 'x.tsx', 'default-easing').length, 2);
 });
 test('default-easing flags default keywords and missing timing functions in css', () => {
-  assert.equal(hits('.a { transition: opacity 0.2s ease; }', 'x.css', 'default-easing').length, 1);
-  assert.equal(hits('.a { animation: spin 1s linear infinite; }', 'x.css', 'default-easing').length, 1);
+  assert.equal(hits('.a { transition: transform 0.2s ease; }', 'x.css', 'default-easing').length, 1);
+  assert.equal(hits('.a { animation: rise 1s ease-out; }', 'x.css', 'default-easing').length, 1);
   assert.equal(hits('.a { transition-timing-function: ease-in-out; }', 'x.css', 'default-easing').length, 1);
-  assert.equal(hits('.a { transition: opacity 200ms; }', 'x.css', 'default-easing').length, 1);
+  assert.equal(hits('.a { transition: translate 200ms; }', 'x.css', 'default-easing').length, 1);
   assert.equal(
     hits('.a { transition: opacity 0.2s var(--ease-out), transform 300ms; }', 'x.css', 'default-easing').length,
     1,
   );
+});
+test('default-easing ignores looping and stepped animations', () => {
+  for (const css of [
+    '.a { animation: spin 1s linear infinite; }',
+    '.a { animation: bob 3s ease-in-out infinite alternate; }',
+    '.a { animation: type 1s steps(12); }',
+  ]) assert.equal(hits(css, 'x.css', 'default-easing').length, 0, css);
+  // 繰り返しと1回だけの動きが並ぶ場合は、1回だけの動きを検出する
+  assert.equal(hits('.a { animation: spin 1s linear infinite, rise 1s ease-out; }', 'x.css', 'default-easing').length, 1);
+});
+test('default-easing ignores transitions of opacity and colors only', () => {
+  for (const css of [
+    '.a { transition: opacity 200ms; }',
+    '.a { transition: fill .9s, stroke .9s, stop-color .9s; }',
+    '.a { transition: 150ms ease-in-out background-color, border-color 150ms ease; }',
+  ]) assert.equal(hits(css, 'x.css', 'default-easing').length, 0, css);
+  assert.equal(hits('.a { transition: opacity 120ms, translate 120ms; }', 'x.css', 'default-easing').length, 1);
+  // 対象のプロパティを書かない transition は all と同じなので検出する
+  assert.equal(hits('.a { transition: 200ms; }', 'x.css', 'default-easing').length, 1);
+});
+test('default-easing handles nested functions and tailwind classes for opacity and colors', () => {
+  assert.equal(hits('.a { transition: calc(var(--d) * 2) opacity ease; }', 'x.css', 'default-easing').length, 0);
+  assert.equal(hits('.a { transition: calc(var(--d) * 2) transform ease; }', 'x.css', 'default-easing').length, 1);
+  assert.equal(hits('<div className="transition-opacity ease-in-out" />', 'x.tsx', 'default-easing').length, 0);
+  assert.equal(hits('<div className="transition-colors hover:ease-out" />', 'x.tsx', 'default-easing').length, 0);
+  assert.equal(hits('<div className="transition-opacity md:transition-transform ease-out" />', 'x.tsx', 'default-easing').length, 1);
+  assert.equal(hits('<p className="transition-opacity" /><p className="ease-out" />', 'x.tsx', 'default-easing').length, 1);
+});
+test('generic-font-only flags Noto Sans JP without a chosen font', () => {
+  assert.equal(hits('body { font-family: "Inter", "Noto Sans JP", sans-serif; }', 'x.css', 'generic-font-only').length, 1);
+  assert.equal(hits('body { font-family: "Satoshi", "Noto Sans JP", sans-serif; }', 'x.css', 'generic-font-only').length, 0);
 });
 test('default-easing accepts custom easing', () => {
   assert.equal(hits('<div className="ease-[cubic-bezier(0.2,0,0,1)] ease-out-quint" />', 'x.tsx', 'default-easing').length, 0);
@@ -254,7 +285,7 @@ test('a self-closing link does not swallow later text', () => {
   assert.equal(hits(src, 'x.tsx', 'text-arrow').length, 0);
 });
 test('default-easing reports a css declaration once', () => {
-  assert.equal(hits('.a { animation: spin 1s ease-in-out infinite; }', 'x.css', 'default-easing').length, 1);
+  assert.equal(hits('.a { animation: rise 1s ease-in-out; }', 'x.css', 'default-easing').length, 1);
   assert.equal(hits('.a { @apply ease-in-out; }', 'x.css', 'default-easing').length, 1);
 });
 test('a directive comment does not hide a violation earlier on its line', () => {

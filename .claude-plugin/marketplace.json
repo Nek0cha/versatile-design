@@ -1,6 +1,6 @@
 {
   "name": "versatile-design",
-  "description": "AI 感のないデザインを作るためのスキル集の配布元",
+  "description": "AI 感のないデザインを作るためのスキルの配布元",
   "owner": {
     "name": "Nek0cha"
   },
@@ -8,7 +8,7 @@
     {
       "name": "versatile-design",
       "source": "./",
-      "description": "Claude に AI 感のないプロ水準のデザインを出力させるスキル集（design-core と web）。"
+      "description": "Web の画面を細部まで作り込むためのスキル。好みの規則、避ける見た目の一覧、和文の組版、lint とスクリーンショットによる検証を渡す。"
     }
   ]
 }

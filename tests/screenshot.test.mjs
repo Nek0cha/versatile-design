@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const cli = path.join(root, 'skills/web/scripts/screenshot.mjs');
+const cli = path.join(root, 'skills/design/scripts/screenshot.mjs');
 const fixturePage = path.join(root, 'tests/fixtures/screenshot/page.html');
 
 const animatedPage = path.join(root, 'tests/fixtures/screenshot/animated.html');
@@ -67,7 +67,8 @@ async function browserSkipReason() {
     return 'playwright が読み込めないためスキップする';
   }
   try {
-    const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+    const { launchBrowser } = await import('../skills/design/scripts/screenshot.mjs');
+    const b = await launchBrowser(chromium);
     await b.close();
     return false;
   } catch {
@@ -80,7 +81,7 @@ const tmp = mkdtempSync(path.join(tmpdir(), 'shot-'));
 test.after(() => rmSync(tmp, { recursive: true, force: true }));
 
 test('captures the whole page for the first theme and the first screen for the others', { skip }, async () => {
-  const { captureScreenshots } = await import('../skills/web/scripts/screenshot.mjs');
+  const { captureScreenshots } = await import('../skills/design/scripts/screenshot.mjs');
   const out = path.join(tmp, 'all');
   const files = await captureScreenshots({ target: fixturePage, outDir: out });
   assert.deepEqual(files.map((f) => path.basename(f)).sort(),
@@ -91,13 +92,13 @@ test('captures the whole page for the first theme and the first screen for the o
 });
 
 test('captures the whole page for every theme with allFull', { skip }, async () => {
-  const { captureScreenshots } = await import('../skills/web/scripts/screenshot.mjs');
+  const { captureScreenshots } = await import('../skills/design/scripts/screenshot.mjs');
   const files = await captureScreenshots({ target: fixturePage, outDir: path.join(tmp, 'allfull'), widths: [390], allFull: true });
   assert.deepEqual(files.map((f) => path.basename(f)).sort(), ['390-dark.png', '390-light.png']);
 });
 
 test('themes differ', { skip }, async () => {
-  const { captureScreenshots } = await import('../skills/web/scripts/screenshot.mjs');
+  const { captureScreenshots } = await import('../skills/design/scripts/screenshot.mjs');
   const files = await captureScreenshots({ target: fixturePage, outDir: path.join(tmp, 'themes'), widths: [390] });
   const dark = readFileSync(files.find((f) => f.endsWith('390-dark.png')));
   const light = readFileSync(files.find((f) => f.endsWith('390-light-top.png')));
@@ -105,7 +106,7 @@ test('themes differ', { skip }, async () => {
 });
 
 test('splits a long page into segments', { skip }, async () => {
-  const { captureScreenshots } = await import('../skills/web/scripts/screenshot.mjs');
+  const { captureScreenshots } = await import('../skills/design/scripts/screenshot.mjs');
   const files = await captureScreenshots({
     target: animatedPage, outDir: path.join(tmp, 'segments'), widths: [390], themes: ['dark'], wait: 0,
   });
@@ -125,7 +126,22 @@ test('CLI prints saved paths and exits 0', { skip }, () => {
   const out = path.join(tmp, 'cli');
   const r = spawnSync('node', [cli, fixturePage, '--out', out, '--widths', '390', '--themes', 'dark'], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
-  assert.deepEqual(r.stdout.trim().split('\n'), [path.join(out, '390-dark.png')]);
+  assert.deepEqual(r.stdout.trim().split(/\r?\n/), [path.join(out, '390-dark.png')]);
+});
+
+test('tries installed browsers when the bundled chromium is missing', async () => {
+  const { launchBrowser } = await import('../skills/design/scripts/screenshot.mjs');
+  const fake = (ok) => {
+    const tried = [];
+    return { tried, launch: async (o) => { tried.push(o); if (ok(o)) return 'browser'; throw new Error(`no ${o.channel ?? 'bundled'}`); } };
+  };
+  const chrome = fake((o) => o.channel === 'chrome');
+  assert.equal(await launchBrowser(chrome, ''), 'browser');
+  assert.deepEqual(chrome.tried, [{}, { channel: 'msedge' }, { channel: 'chrome' }]);
+  await assert.rejects(launchBrowser(fake(() => false), ''), /no bundled/);
+  const fixed = fake(() => false);
+  await assert.rejects(launchBrowser(fixed, '/x'));
+  assert.deepEqual(fixed.tried, [{ executablePath: '/x' }]);
 });
 
 test('reports a clear error when the browser cannot launch', () => {
@@ -156,7 +172,7 @@ test('falls back to playwright in the current project when the script lives else
 });
 
 test('waits for entrance and scroll-triggered animations to settle', { skip }, async () => {
-  const { captureScreenshots } = await import('../skills/web/scripts/screenshot.mjs');
+  const { captureScreenshots } = await import('../skills/design/scripts/screenshot.mjs');
   // 追加の待ち時間を 0 にして、アニメーションの完了待ちとスクロールだけで落ち着くことを確かめる
   const [file] = await captureScreenshots({
     target: animatedPage, outDir: path.join(tmp, 'animated'), widths: [390], themes: ['dark'], wait: 0, segment: 0,
@@ -169,7 +185,7 @@ test('waits for entrance and scroll-triggered animations to settle', { skip }, a
 });
 
 test('treats a bare host:port as an http URL', { skip }, async () => {
-  const { captureScreenshots } = await import('../skills/web/scripts/screenshot.mjs');
+  const { captureScreenshots } = await import('../skills/design/scripts/screenshot.mjs');
   const html = readFileSync(fixturePage);
   const server = createServer((req, res) => res.end(html));
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
